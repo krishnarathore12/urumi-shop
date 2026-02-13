@@ -1,0 +1,74 @@
+# Local development overrides (Kind cluster)
+# Usage: helm upgrade --install <release> ./charts/woocommerce -f values-local.yaml
+
+replicaCount: 1
+
+image:
+  repository: bitnami/wordpress
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+ingress:
+  enabled: true
+  className: "nginx"
+  host: "store.localhost"
+  tls: false
+
+persistence:
+  enabled: true
+  storageClass: ""  # Uses Kind default (standard)
+  size: 2Gi
+
+mariadb:
+  enabled: true
+  auth:
+    database: "bitnami_wordpress"
+    username: "bn_wordpress"
+    # Passwords should be passed via --set flags, not stored here
+  primary:
+    persistence:
+      enabled: true
+      storageClass: ""
+      size: 2Gi
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+mariadbResources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+# Namespace-level resource quotas
+resourceQuota:
+  enabled: true
+  hard:
+    requests.cpu: "1"
+    requests.memory: "1Gi"
+    limits.cpu: "2"
+    limits.memory: "2Gi"
+    persistentvolumeclaims: "4"
+    pods: "10"
+
+limitRange:
+  enabled: true
+  default:
+    cpu: 500m
+    memory: 512Mi
+  defaultRequest:
+    cpu: 100m
+    memory: 256Mi
+
+networkPolicy:
+  enabled: true
+
+securityContext:
+  enabled: true

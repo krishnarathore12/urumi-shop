@@ -1,0 +1,19 @@
+{{- if .Values.mariadb.enabled -}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "woocommerce.fullname" . }}-mariadb
+  labels:
+    {{- include "woocommerce.labels" . | nindent 4 }}
+    app.kubernetes.io/component: mariadb
+spec:
+  type: ClusterIP
+  ports:
+    - port: 3306
+      targetPort: mysql
+      protocol: TCP
+      name: mysql
+  selector:
+    {{- include "woocommerce.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: mariadb
+{{- end }}

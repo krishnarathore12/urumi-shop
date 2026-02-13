@@ -1,0 +1,22 @@
+{{- if and .Values.mariadb.enabled .Values.mariadb.primary.persistence.enabled -}}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "woocommerce.fullname" . }}-mariadb
+  labels:
+    {{- include "woocommerce.labels" . | nindent 4 }}
+    app.kubernetes.io/component: mariadb
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .Values.mariadb.primary.persistence.size | quote }}
+  {{- if .Values.mariadb.primary.persistence.storageClass }}
+  {{- if (eq "-" .Values.mariadb.primary.persistence.storageClass) }}
+  storageClassName: ""
+  {{- else }}
+  storageClassName: "{{ .Values.mariadb.primary.persistence.storageClass }}"
+  {{- end }}
+  {{- end }}
+{{- end }}

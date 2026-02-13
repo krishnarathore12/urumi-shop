@@ -1,0 +1,76 @@
+# Production overrides (k3s VPS)
+# Usage: helm upgrade --install <release> ./charts/woocommerce -f values-prod.yaml --set mariadb.auth.password=<pw> --set wordpressPassword=<pw>
+
+replicaCount: 1
+
+image:
+  repository: bitnami/wordpress
+  pullPolicy: IfNotPresent
+  tag: "6.7"  # Pin to specific version in production
+
+ingress:
+  enabled: true
+  className: "traefik"  # k3s ships with Traefik
+  host: "store.example.com"  # Override per-store via --set
+  tls: true
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+
+persistence:
+  enabled: true
+  storageClass: "local-path"  # k3s default
+  size: 10Gi
+
+mariadb:
+  enabled: true
+  auth:
+    database: "bitnami_wordpress"
+    username: "bn_wordpress"
+    # MUST be passed via --set or sealed secrets
+  primary:
+    persistence:
+      enabled: true
+      storageClass: "local-path"
+      size: 10Gi
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: "1"
+    memory: "1Gi"
+
+mariadbResources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: "1"
+    memory: "1Gi"
+
+# Namespace-level resource quotas
+resourceQuota:
+  enabled: true
+  hard:
+    requests.cpu: "2"
+    requests.memory: "2Gi"
+    limits.cpu: "4"
+    limits.memory: "4Gi"
+    persistentvolumeclaims: "4"
+    pods: "10"
+
+limitRange:
+  enabled: true
+  default:
+    cpu: "1"
+    memory: "1Gi"
+  defaultRequest:
+    cpu: 250m
+    memory: 512Mi
+
+networkPolicy:
+  enabled: true
+
+securityContext:
+  enabled: true

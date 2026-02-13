@@ -1,0 +1,76 @@
+replicaCount: 1
+
+image:
+  repository: bitnami/wordpress
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: true
+  className: "nginx"
+  host: "store.localhost"
+  tls: false
+  annotations: {}
+
+persistence:
+  enabled: true
+  storageClass: ""
+  accessMode: ReadWriteOnce
+  size: 5Gi
+
+mariadb:
+  enabled: true
+  auth:
+    rootPassword: ""   # MUST be set via --set flag
+    database: "bitnami_wordpress"
+    username: "bn_wordpress"
+    password: ""       # MUST be set via --set flag
+  primary:
+    persistence:
+      enabled: true
+      storageClass: ""
+      size: 5Gi
+
+wordpressUsername: user
+wordpressPassword: ""  # MUST be set via --set flag
+wordpressEmail: user@example.com
+wordpressFirstName: Admin
+wordpressLastName: User
+wordpressBlogName: My Store
+
+# Pod resource requests/limits
+resources: {}
+mariadbResources: {}
+
+# Namespace-level resource quotas
+resourceQuota:
+  enabled: false
+  hard:
+    requests.cpu: "2"
+    requests.memory: "2Gi"
+    limits.cpu: "4"
+    limits.memory: "4Gi"
+    persistentvolumeclaims: "4"
+    pods: "10"
+
+# Default pod limits per namespace
+limitRange:
+  enabled: false
+  default:
+    cpu: 500m
+    memory: 512Mi
+  defaultRequest:
+    cpu: 100m
+    memory: 256Mi
+
+# Network isolation
+networkPolicy:
+  enabled: false
+
+# Container security
+securityContext:
+  enabled: false
