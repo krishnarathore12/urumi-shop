@@ -257,6 +257,13 @@ class StoreService:
                 ["option", "update", "page_on_front", shop_page_id.strip()],
             )
 
+        # 6. Enable COD payment method
+        _append_log(store_id, "Enabling Cash on Delivery (COD) payment method...")
+        await StoreService._run_wp_cli(
+            namespace, pod_name,
+            ["wc", "payment_gateway", "update", "cod", "--enabled=true", "--user=1"]
+        )
+
         _append_log(store_id, "Store theme and products configured successfully!")
 
     @staticmethod
